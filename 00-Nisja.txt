@@ -1,0 +1,84 @@
+﻿RRJEDHA ERP
+Nisja në një kompjuter tjetër me Windows
+
+1. INSTALIMI I PARË
+
+Nëse nuk i ke në kompjuter, instalo këto programe nga faqet zyrtare.
+
+• .NET 10 SDK për Windows (zgjidh SDK)
+  https://dotnet.microsoft.com/en-us/download/dotnet/10.0
+• Node.js 22 LTS me npm (22.16 ose më i ri në serinë 22)
+  https://nodejs.org/en/download
+• Git për Windows, nëse do të përdorësh git clone, pull ose push
+  https://git-scm.com/downloads/win
+
+Pas instalimit hap një dritare të re PowerShell. Për të verifikuar mjetet, përdor
+    dotnet --list-sdks
+    node --version
+    npm.cmd --version
+Duhet të shohësh një SDK 10.0.x, versionin e Node.js dhe versionin e npm.
+
+2. MERR PROJEKTIN
+
+Nga ZIP-i
+    Zgjidh Extract All dhe një dosje të re ku ke të drejtë shkrimi.
+    Hape dosjen që përmban Start-BizFlow.cmd, BizFlow.sln, src dhe frontend.
+
+Nga GitHub pasi projekti të jetë ngarkuar
+    Kopjo adresën nga Code → HTTPS. Në PowerShell, në dosjen ku dëshiron
+    të ruhet projekti, shkruaj komandën më poshtë. Zëvendëso ADRESA_HTTPS
+    me adresën që kopjove. Dosja Rrjedha-ERP duhet të jetë e re.
+    git clone ADRESA_HTTPS Rrjedha-ERP
+    Set-Location Rrjedha-ERP
+
+    Nëse grupi punon në një degë tjetër, kalo te dega që përmban projektin.
+
+3. NISJA NGA ZIP-I OSE NGA KLONI
+
+Hap PowerShell në dosjen që përmban Start-BizFlow.cmd dhe shkruaj
+    .\Start-BizFlow.cmd
+
+Në nisjen e parë lëre internetin të lidhur. Prit që të shkarkohen paketat
+dhe të shfaqet “Now listening on”. Pastaj hap në shfletues
+    http://127.0.0.1:5180
+
+Në këtë version nuk nevojitet SQL Server. Formulari kontrollon barazimin
+Debi/Kredi pa ruajtur regjistrime. Nuk nevojiten Python apo Visual Studio
+për të hapur aplikacionin.
+
+4. HYRJA E PROVËS
+
+Emaili    kontabilist@rrjedha.local
+
+Në nisjen e parë serveri krijon një fjalëkalim të ri në dosjen e projektit.
+Për ta lexuar, hap një dritare tjetër PowerShell në të njëjtën dosje dhe shkruaj
+    Get-Content -LiteralPath .\.local\Rrjedha-password.txt
+
+Nëse e ke caktuar vetë variablin BIZFLOW_SEED_PASSWORD, përdor atë vlerë.
+Mos ngarko në GitHub skedarin e fjalëkalimit apo dosjen .local.
+
+5. NDALIMI DHE RINISJA
+
+Mbaje hapur terminalin e nisjes gjatë përdorimit. Për të ndalur serverin
+shtyp Ctrl+C. Për ta nisur përsëri përdor .\Start-BizFlow.cmd.
+
+Nëse ke marrë ndryshime me git pull dhe ka ndryshuar package-lock.json,
+ndalo aplikacionin dhe nga dosja kryesore ekzekuto
+    Set-Location frontend
+    npm.cmd ci
+    Set-Location ..
+    .\Start-BizFlow.cmd
+
+Nëse komanda dotnet ose npm.cmd nuk njihet, kontrollo instalimin dhe rihap
+PowerShell. Nëse porta 5180 është e zënë, kontrollo nëse aplikacioni është
+hapur tashmë. Për informacione të tjera lexo README.md.
+
+PËR NGARKIMIN E PARË NË GITHUB
+
+Në kompjuterin ku do të bësh push, klono repository-n e grupit në një dosje
+të veçantë. Kopjo brenda saj përmbajtjen e shpaketuar, përfshirë .gitignore
+dhe .github. Ruaj dosjen .git të klonit. Nëse ka skedarë me të njëjtin emër,
+krahasoji para se t'i zëvendësosh. Mbaje arkivin ZIP jashtë klonit.
+Kontrollo me git status që skedarët e projektit të jenë në vendin e duhur.
+Nëse repository përmban punën e të tjerëve, përdor një degë të re për
+ndryshimet e tua dhe hap një pull request.
