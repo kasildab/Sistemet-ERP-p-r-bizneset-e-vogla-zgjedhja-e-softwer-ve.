@@ -1,0 +1,12 @@
+node_modules/
+dist/
+.env*
+*.log
+.local/
+**/bin/
+**/obj/
+**/TestResults/
+*.user
+*.db
+*.db-shm
+*.db-wal

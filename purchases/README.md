@@ -4,6 +4,10 @@
 
 Pyetja e studimit është si zgjedh një biznes i vogël një ERP që i lejon të dallojë çfarë ka porositur, çfarë ka marrë dhe sa i detyrohet furnitorit.
 
+## Faza 2 | Furnitorët
+
+Hap [udhëzuesin e modulit](docs/Faza2.md) për skenarin praktik, API-në dhe instalimin. Versioni aktual përdor React, TypeScript, Tailwind CSS, shadcn/ui dhe ASP.NET Core Web API me SQL Server, EF Core Migrations, Identity, JWT dhe Swagger. Testimi përdor Vitest dhe xUnit. Skedari i ndërtuar nga Vite mund të hapet drejtpërdrejt për provë me të dhëna lokale.
+
 ## Faza 1 | Prova e kontrollit të dokumenteve
 
 - Hap `demo.html` në shfletues. Zgjidh rastin me diferencë dhe krahaso tri dokumentet. Ndrysho sasinë e marrë nga 8 në 10 dhe provo një pagesë të pjesshme. Prova është e izoluar, nuk ruan dokumente dhe nuk dërgon pagesa.
@@ -27,4 +31,4 @@ Pyetja e studimit është si zgjedh një biznes i vogël një ERP që i lejon t�
 
 Për çdo fazë kontrollojmë ndryshimet, ekzekutojmë testet, bëjmë një commit të dallueshëm dhe e publikojmë në degën individuale. Verifikojmë commit-in në GitHub. Gabimet e gjetura në një fazë korrigjohen përpara bashkimit. Dega e propozuar është `feature/purchases`. Respektojmë degën dhe organizimin e Kasildës nëse ndryshojnë.
 
-Kjo dosje është e transportueshme. Në integrimin e parë puna vendoset mbi degën bazë të grupit në rrugët përkatëse. Nuk zëvendësohet historia e grupit dhe nuk përdoret force push. Vetëm React dhe SQL Server janë konfirmuar. Zgjedhja e backend-it, migrimet, autentikimi dhe rrugët e API-së varen nga struktura ekzistuese.
+Kjo dosje është e transportueshme. Në integrimin e parë puna vendoset mbi degën bazë të grupit në rrugët përkatëse. Nuk zëvendësohet historia e grupit dhe nuk përdoret force push. Teknologjitë janë përcaktuar. Versionet, emrat e roleve dhe rrugët e API-së duhet të krahasohen me projektin e grupit.
