@@ -1,0 +1,82 @@
+<!doctype html>
+<html lang="sq">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BizFlow · Kontrolli i blerjes</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f5f2;color:#163333;font:15px/1.45 system-ui,sans-serif}header{background:#103938;color:white}
+main,nav{margin:auto;width:min(1030px,92%)}nav,.row,.tabs{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+nav{height:68px;font-size:14px}nav b{font-size:21px;letter-spacing:-1px}nav span{color:#cfe9e4}
+h1{letter-spacing:-1.4px;font-size:clamp(26px,4vw,36px);margin:0;line-height:1.2}h2{font-size:17px;margin:0 0 9px}p{margin:6px 0;color:#536566}main{padding:32px 0}section{background:white;border:1px solid #d8e0da;border-radius:12px;padding:22px;margin-top:18px}.tabs{justify-content:flex-start;gap:5px}
+button,select,input{border:1px solid #bbc9c3;color:inherit;background:white;border-radius:6px;font:inherit;padding:10px;min-width:0}button{cursor:pointer;font-weight:600;font-size:14px}button:hover{border-color:#126553}button[aria-pressed=true],#apply{background:#126553;color:white;border-color:#126553}button:disabled{opacity:.55;cursor:default}
+.docs,.numbers,.bottom{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.bottom{grid-template-columns:1.05fr 1fr}.bottom section{min-width:0}.docs article{padding:0 18px 0 0;border-right:1px solid #ddd}.docs article:last-child{padding:0;border:0}label,small{font-size:13px;color:#536566;display:block}small{font-weight:700;letter-spacing:1px;font-size:11px;margin-bottom:6px}input,select{width:100%;margin:4px 0 9px;font-variant-numeric:tabular-nums}strong{font-size:22px;display:block}#notice{padding:13px;margin:14px 0 0;border-radius:6px;background:#e5f4e9;color:#136044}#notice.warn{background:#fff0d8;color:#81420c}table{width:100%;border-collapse:collapse;font-size:14px}td,th{padding:10px 4px;text-align:left;border-bottom:1px solid #e3e7e5}td:last-child,th:last-child{text-align:right}#result{line-height:1.5;margin-top:12px}#apply{width:100%}footer{font-size:13px;margin-top:15px;color:#526363}.numbers{border-top:1px solid #e1e8e2;padding-top:16px;margin-top:10px}#due{color:#126553}#error{color:#944d20} @media(max-width:760px){.docs,.bottom{grid-template-columns:1fr;gap:0}.docs article{border:0;padding:0 0 12px}.numbers{grid-template-columns:1fr 1fr;gap:10px}section{padding:15px}strong{font-size:18px}.tabs button{font-size:13px}nav{height:60px}td,th{font-size:12px}main{padding-top:20px}}
+</style>
+<header><nav><b>BizFlow ERP</b><span>Blerjet &nbsp; / &nbsp; Provë lokale</span></nav></header>
+<main>
+<div class="row"><div><h1>Kontrolli i blerjes</h1><p>Furnitori X &nbsp; · &nbsp; Letër A4 &nbsp; · &nbsp; Shumat në lekë</p></div>
+<div class="tabs"><button id="normal">Dokumente të sakta</button><button id="gap">Me diferencë</button></div></div>
+<section><div class="docs">
+<article><small>UB-01</small><h2>Urdhri i blerjes</h2><label>Sasia e porositur<input id="ordered" type="number" min="1" required></label><label>Çmimi për njësi pa TVSH<input id="price" type="number" step=".01" min=".01" required></label></article>
+<article><small>FH-01</small><h2>Fletëhyrja</h2><label>Sasia e marrë në dorëzim<input id="received" type="number" min="0" required></label><p>Magazina evidenton vetëm sasinë e marrë. Fatura nuk e shton sërish inventarin.</p></article>
+<article><small>FB-01</small><h2>Fatura e blerjes</h2><label>Sasia e faturuar<input id="billed" type="number" min="1" required></label><label>Çmimi për njësi pa TVSH<input id="unit" type="number" step=".01" min=".01" required></label></article>
+</div><div class="numbers"><div><label>Vlera pa TVSH</label><strong id="net"></strong></div><div><label>TVSH e supozuar (20%)</label><strong id="tax"></strong></div><div><label>Detyrimi i mbetur</label><strong id="due"></strong></div></div>
+<div id="notice" role="status"></div></section>
+<div class="bottom"><section><h2>Regjistrimet në ditar</h2><table><thead><tr><th>Debi</th><th>Kredi</th><th>Shuma</th></tr></thead><tbody id="entries"></tbody></table><p id="result"></p></section>
+<section><h2>Shlyerja e detyrimit</h2><label>Shuma e pagesës në lekë<input type="number" id="amount" min=".01" step=".01" required></label><label>Mjeti i pagesës<select id="account"><option>Banka</option><option>Arka</option></select></label><button id="apply">Simulo pagesën</button><div id="error" role="alert"></div></section></div>
+<footer>Shembull mësimor për një artikull. Ndryshimi i dokumenteve rinis simulimin. Nuk ruhen të dhëna dhe nuk kryhen pagesa reale.</footer>
+</main>
+<script>
+'use strict';
+/* PURCHASE_LOGIC */
+const el=id=>document.getElementById(id);
+const fmt=n=>new Intl.NumberFormat('de-DE',{useGrouping:true,minimumFractionDigits:2,maximumFractionDigits:2}).format(n/100);
+let paid=0, payments=[];
+const fields=['ordered','price','received','billed','unit'];
+function value(id,scale=1){
+  const input=el(id);
+  if(!input.validity.valid || input.valueAsNumber>10000000)throw RangeError();
+  return Math.round(input.valueAsNumber*scale);
+}
+function documents(){
+  const a={supplier:'X',item:'A4'};
+  return {order:{...a,id:'UB-01',qty:value('ordered'),unit:value('price',100)},
+    receipt:{...a,orderId:'UB-01',id:'FH-01',qty:value('received')},
+    invoice:{...a,orderId:'UB-01',id:'FB-01',qty:value('billed'),unit:value('unit',100),taxBps:2000},paid};
+}
+function render(){
+  el('entries').replaceChildren();el('error').textContent='';el('result').textContent='';
+  el('apply').disabled=true;el('notice').className='warn';
+  try {
+    const d=documents(), r=assess(d);
+    el('net').textContent=fmt(r.net);el('tax').textContent=fmt(r.tax);el('due').textContent=fmt(r.balance);
+    el('apply').disabled=!r.canPay;
+    if(r.differences.length){
+      el('notice').textContent='Pagesa u bllokua. Raporti i diferencave — '+r.differences.join(', ')+'. Porositur '+d.order.qty+', marrë '+d.receipt.qty+', faturuar '+d.invoice.qty+'.';
+      el('result').textContent='Fatura mbetet për sqarim. Nuk propozohet regjistrim automatik i mallrave.';return;
+    }
+    el('notice').className='';el('notice').textContent='Tri dokumentet përputhen. Fatura FB-01 · '+r.status;
+    for(const row of [...r.postings,...payments]){
+      const tr=el('entries').insertRow();
+      for(const cell of [row.debit,row.credit,fmt(row.amount)])tr.insertCell().textContent=cell;
+    }
+    el('result').textContent='Gjithsej Debi = Kredi = '+fmt(r.total+paid)+' lekë. Shlyer '+fmt(paid)+' lekë.';
+  }catch{for(const id of ['net','tax','due'])el(id).textContent='—';el('notice').textContent='Kontrollo sasitë e plota dhe çmimet pozitive me deri dy shifra pas presjes.';}
+}
+function restart(gap){
+  paid=0;payments=[];el('amount').value=5000;
+  for(const id of ['normal','gap'])el(id).setAttribute('aria-pressed',String(gap===id));
+  render();
+}
+function loadExample(id){
+  for(const k of fields)el(k).value=['price','unit'].includes(k)?1000:k==='received'&&id==='gap'?8:10;
+  el('account').value='Banka';restart(id);
+}
+for(const id of ['normal','gap'])el(id).onclick=()=>loadExample(id);
+for(const k of fields)el(k).oninput=()=>restart('');
+el('apply').onclick=()=>{
+  try{const amount=value('amount',100), a=previewPayment(documents(),amount,el('account').value);
+    paid+=amount;payments.push(a.payment);el('amount').value=(a.updated.balance/100).toFixed(2);render();}
+  catch{el('error').textContent='Shuma duhet të jetë pozitive dhe brenda detyrimit të mbetur.';}
+};
+loadExample('gap');
+</script></html>
